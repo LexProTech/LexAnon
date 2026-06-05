@@ -1,0 +1,179 @@
+LEXANON SOURCE-AVAILABLE LICENSE
+Version 1.0 | Effective Date: 2026-05-28 | Change Date: 2026-11-28
+
+Copyright (c) 2026 Кирилл Дяков / Kirill Dyakov
+Contact: dyakovkir@gmail.com
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ВАЖНО. Данная лицензия действует до «Даты изменения» (Change Date),
+указанной выше. После этой даты весь исходный код переходит в закрытый
+проприетарный статус: публичный доступ к коду прекращается, и условия
+данной лицензии более не применяются.
+
+IMPORTANT. This license is valid until the Change Date stated above. After
+that date, all source code becomes closed/proprietary: public access to the
+code ceases, and the terms of this license no longer apply.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ОПРЕДЕЛЕНИЯ / DEFINITIONS
+
+«Лицензиар» / "Licensor" — Кирилл Дяков / Kirill Dyakov, единственный
+правообладатель программного обеспечения.
+
+«Программное обеспечение» / "Software" — браузерное расширение LexAnon,
+включая весь исходный код, документацию, графику и вспомогательные файлы,
+распространяемые в данном репозитории.
+
+«Пользователь» / "User" — любое физическое или юридическое лицо,
+устанавливающее или использующее Программное обеспечение.
+
+«Коммерческое использование» / "Commercial Use" — любое использование
+с целью получения прямой или косвенной денежной выгоды, включая продажу,
+сдачу в аренду, предоставление доступа за плату, а также интеграцию
+в платные продукты или услуги.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+2. ПРАВА ПОЛЬЗОВАТЕЛЯ / PERMITTED USES
+
+В течение срока действия настоящей лицензии Пользователю предоставляется
+безвозмездное, неисключительное, непередаваемое право:
+
+  а) устанавливать и запускать Программное обеспечение для личных
+     и некоммерческих нужд;
+
+  б) изучать исходный код исключительно в ознакомительных целях;
+
+  в) создавать локальные сборки Программного обеспечения для личного
+     использования без права распространения.
+
+During the term of this license, the User is granted a free, non-exclusive,
+non-transferable right to:
+
+  a) install and run the Software for personal and non-commercial purposes;
+  b) view the source code for informational purposes only;
+  c) create local builds of the Software for personal use without the right
+     to distribute.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+3. ЗАПРЕЩЁННЫЕ ДЕЙСТВИЯ / PROHIBITED USES
+
+Без явного письменного разрешения Лицензиара Пользователю ЗАПРЕЩАЕТСЯ:
+
+  а) распространять, публиковать или передавать Программное обеспечение
+     третьим лицам в исходном или изменённом виде;
+
+  б) использовать Программное обеспечение или его части для создания
+     конкурирующих или производных продуктов и сервисов;
+
+  в) осуществлять Коммерческое использование Программного обеспечения
+     или любой его части;
+
+  г) удалять, изменять или скрывать настоящее уведомление об авторских
+     правах и условия лицензии;
+
+  д) выдавать лицензии, сублицензии или уступать права на Программное
+     обеспечение третьим лицам;
+
+  е) использовать наименование «LexAnon», логотип или иные товарные знаки
+     Лицензиара без его явного письменного согласия.
+
+Without the express written permission of the Licensor, the User is
+PROHIBITED from:
+
+  a) distributing, publishing or transferring the Software to third parties
+     in original or modified form;
+  b) using the Software or any part thereof to create competing or derivative
+     products and services;
+  c) making Commercial Use of the Software or any part thereof;
+  d) removing, altering or obscuring this copyright notice or license terms;
+  e) sublicensing or assigning rights to the Software to third parties;
+  f) using the name "LexAnon", logo or other trademarks of the Licensor
+     without express written consent.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+4. ПРАВА ЛИЦЕНЗИАРА / LICENSOR'S RIGHTS
+
+Лицензиар сохраняет за собой все исключительные права на Программное
+обеспечение, включая, в том числе:
+
+  — право использовать Программное обеспечение в коммерческих целях;
+  — право создавать коммерческие продукты на основе Программного
+    обеспечения;
+  — право изменять условия настоящей лицензии;
+  — право закрыть доступ к исходному коду после Даты изменения;
+  — все иные права, не предоставленные явно настоящей лицензией.
+
+The Licensor retains all exclusive rights to the Software, including but
+not limited to:
+
+  — the right to use the Software for commercial purposes;
+  — the right to create commercial products based on the Software;
+  — the right to modify the terms of this license;
+  — the right to close access to the source code after the Change Date;
+  — all other rights not expressly granted by this license.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+5. СРОК ДЕЙСТВИЯ / TERM AND CHANGE DATE
+
+Настоящая лицензия вступает в силу с Даты вступления в силу (Effective
+Date) и действует до Даты изменения (Change Date), указанных в заголовке
+документа.
+
+После наступления Даты изменения:
+  — исходный код Программного обеспечения переходит в закрытый статус;
+  — публичный доступ к репозиторию может быть ограничен или прекращён;
+  — права, предоставленные разделом 2, прекращают своё действие;
+  — продолжение использования Программного обеспечения допускается только
+    на основании отдельного письменного соглашения с Лицензиаром.
+
+This license takes effect on the Effective Date and remains in effect until
+the Change Date specified in the header.
+
+After the Change Date:
+  — the source code becomes closed/proprietary;
+  — public access to the repository may be restricted or terminated;
+  — rights granted under Section 2 cease to apply;
+  — continued use of the Software is permitted only under a separate written
+    agreement with the Licensor.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6. ОТСУТСТВИЕ ГАРАНТИЙ / DISCLAIMER OF WARRANTIES
+
+Программное обеспечение предоставляется «КАК ЕСТЬ» (AS IS), без каких-либо
+явных или подразумеваемых гарантий, включая, в том числе, гарантии
+товарной пригодности, соответствия конкретным целям и ненарушения прав
+третьих лиц. Лицензиар не несёт ответственности за любой прямой, косвенный,
+случайный или иной ущерб, возникший в результате использования или
+невозможности использования Программного обеспечения.
+
+The Software is provided "AS IS", without any express or implied warranties,
+including but not limited to warranties of merchantability, fitness for a
+particular purpose, or non-infringement. The Licensor shall not be liable
+for any direct, indirect, incidental or other damages arising from the use
+or inability to use the Software.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7. ПРИМЕНИМОЕ ПРАВО / GOVERNING LAW
+
+Настоящая лицензия регулируется законодательством Российской Федерации.
+Все споры, возникающие в связи с данной лицензией, подлежат разрешению
+в судах общей юрисдикции по месту нахождения Лицензиара, если иное не
+согласовано сторонами в письменном виде.
+
+This license is governed by the laws of the Russian Federation. All disputes
+arising in connection with this license shall be resolved in courts of
+general jurisdiction at the Licensor's location, unless otherwise agreed by
+the parties in writing.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+По вопросам лицензирования / For licensing inquiries:
+Кирилл Дяков / Kirill Dyakov — dyakovkir@gmail.com

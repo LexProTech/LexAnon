@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LexAnon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────────────────── -->
+<header class="app-header">
+  <div class="header-left">
+    <div class="header-logo">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="28" height="28" rx="8" fill="white" fill-opacity="0.2"/>
+        <path d="M8 7h7l5 5v9a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M15 7v5h5" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="10" y1="14" x2="18" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="10" y1="17" x2="16" y2="17" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">LexAnon</div>
+      <div class="header-sub">Локально · данные не покидают браузер</div>
+    </div>
+  </div>
+  <div class="privacy-badge">
+    <svg width="9" height="10" viewBox="0 0 9 10" fill="none">
+      <rect x="1" y="4" width="7" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M2.5 4V3a2 2 0 0 1 4 0v1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+    Offline
+  </div>
+</header>
+
+<!-- ── ОСНОВНОЕ СОДЕРЖИМОЕ ─────────────────────────────────────────────── -->
+<main class="app-main">
+
+  <!-- Зона загрузки файла -->
+  <section id="upload-section">
+    <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Загрузить .docx файл">
+      <input type="file" id="file-input" accept=".docx" hidden>
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div class="drop-label">Перетащите .docx сюда</div>
+      <div class="drop-sub">или нажмите для выбора файла</div>
+    </div>
+
+    <!-- Настройки (раскрываются) -->
+    <details id="settings-panel" class="settings-panel" open>
+      <summary class="settings-toggle">Настройки поиска</summary>
+      <div class="settings-body">
+
+        <!-- Категории -->
+        <div class="settings-section-label">Категории сущностей</div>
+        <div class="category-grid" id="category-grid">
+          <!-- генерируется в popup.js -->
+        </div>
+
+        <!-- Режим замены -->
+        <div class="settings-section-label" style="margin-top:14px">Режим замены</div>
+        <div class="mode-row">
+          <label class="mode-btn active" data-mode="placeholder">
+            <input type="radio" name="mode" value="placeholder" checked>
+            <span class="mode-icon">🏷</span>
+            <span>Плейсхолдеры</span>
+          </label>
+          <label class="mode-btn" data-mode="mask">
+            <input type="radio" name="mode" value="mask">
+            <span class="mode-icon">█</span>
+            <span>Маскировка</span>
+          </label>
+          <label class="mode-btn" data-mode="delete">
+            <input type="radio" name="mode" value="delete">
+            <span class="mode-icon">✕</span>
+            <span>Удаление</span>
+          </label>
+        </div>
+
+        <!-- Язык документа -->
+        <div class="settings-section-label" style="margin-top:14px">Язык документа</div>
+        <div class="lang-row">
+          <label class="lang-btn active" data-lang="ru">
+            <input type="radio" name="lang" value="ru" checked>
+            <span class="lang-icon">🇷🇺</span>
+            <span>Русский</span>
+          </label>
+          <label class="lang-btn" data-lang="en">
+            <input type="radio" name="lang" value="en">
+            <span class="lang-icon">🇬🇧</span>
+            <span>English</span>
+          </label>
+          <label class="lang-btn" data-lang="both">
+            <input type="radio" name="lang" value="both">
+            <span class="lang-icon">🌐</span>
+            <span>Оба / Both</span>
+          </label>
+        </div>
+
+        <!-- Экспорт маппинга -->
+        <label class="checkbox-row" style="margin-top:12px">
+          <input type="checkbox" id="export-mapping">
+          <span>Экспортировать маппинг (JSON)</span>
+        </label>
+      </div>
+    </details>
+
+    <!-- Словарь исключений -->
+    <details id="dictionary-panel" class="settings-panel">
+      <summary class="settings-toggle">Словарь исключений</summary>
+      <div class="settings-body">
+        <div class="settings-section-label">Слова и фразы, которые не будут заменяться</div>
+        <div class="dict-input-row">
+          <input type="text" id="dict-input" class="dict-text-input" placeholder="Добавить слово или фразу…" spellcheck="false">
+          <button class="btn-ghost btn-sm" id="dict-add">Добавить</button>
+        </div>
+        <div id="dict-list" class="dict-list"></div>
+      </div>
+    </details>
+
+    <!-- Пользовательские категории -->
+    <details id="custom-cat-panel" class="settings-panel">
+      <summary class="settings-toggle">Пользовательские категории</summary>
+      <div class="settings-body">
+        <div class="settings-section-label">Добавить новую категорию</div>
+        <div class="custom-cat-form">
+          <div class="custom-cat-row">
+            <input type="text" id="ccat-label" class="dict-text-input" placeholder="Название (напр., Кодовое слово)">
+            <input type="text" id="ccat-placeholder" class="dict-text-input ccat-ph-input" placeholder="МЕТКА">
+          </div>
+          <div class="custom-cat-row">
+            <input type="text" id="ccat-pattern" class="dict-text-input" placeholder="Регулярное выражение (напр., Проект\s+\w+)" spellcheck="false">
+          </div>
+          <div class="custom-cat-actions">
+            <label class="ccat-color-label">
+              <span>Цвет:</span>
+              <input type="color" id="ccat-color" value="#8B5CF6" class="ccat-color-input">
+            </label>
+            <button class="btn-ghost btn-sm" id="ccat-add">+ Добавить категорию</button>
+          </div>
+        </div>
+        <div id="custom-cat-list" class="custom-cat-list"></div>
+      </div>
+    </details>
+
+    <!-- Тумблер авто-перехвата -->
+    <div class="intercept-row">
+      <div class="intercept-info">
+        <div class="intercept-title">Перехватывать загрузки</div>
+        <div class="intercept-sub">Панель анонимизации при выборе .docx на любом сайте</div>
+      </div>
+      <label class="toggle" title="Включить/выключить авто-перехват">
+        <input type="checkbox" id="auto-intercept">
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      </label>
+    </div>
+  </section>
+
+  <!-- Прогресс -->
+  <section id="progress-section" class="hidden">
+    <div class="progress-label" id="progress-label">Обработка…</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+  </section>
+
+  <!-- Превью найденных сущностей -->
+  <section id="preview-section" class="hidden">
+    <div class="preview-header">
+      <div class="preview-stats" id="preview-stats"></div>
+      <div class="preview-actions">
+        <button class="btn-ghost btn-sm" id="btn-select-all">Все</button>
+        <button class="btn-ghost btn-sm" id="btn-deselect-all">Снять все</button>
+        <button class="btn-ghost btn-sm" id="btn-another">Другой файл</button>
+      </div>
+    </div>
+
+    <!-- Фильтр по категории -->
+    <div class="filter-row" id="filter-row">
+      <span class="filter-label">Фильтр:</span>
+      <button class="filter-btn active" data-filter="ALL">Все</button>
+      <!-- остальные кнопки генерируются динамически -->
+    </div>
+
+    <div class="table-wrap">
+      <table class="preview-table">
+        <thead>
+          <tr>
+            <th class="col-check"><input type="checkbox" id="check-all-header" checked title="Выбрать всё"></th>
+            <th class="col-value">Найденный текст</th>
+            <th class="col-cat">Категория</th>
+            <th class="col-repl">Замена</th>
+          </tr>
+        </thead>
+        <tbody id="preview-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="download-bar">
+      <button class="btn-ghost" id="btn-markup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        Скачать с разметкой
+      </button>
+      <button class="btn-primary" id="btn-download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Анонимизировать и скачать
+      </button>
+    </div>
+  </section>
+
+  <!-- Состояние «готово» -->
+  <section id="done-section" class="hidden center-section">
+    <div class="done-icon-wrap">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="20" fill="#34C759" fill-opacity="0.15"/>
+        <circle cx="20" cy="20" r="14" fill="#34C759"/>
+        <path d="M13 20.5l5 5 9-9" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="done-title">Файл сохранён</div>
+    <div class="done-sub" id="done-sub"></div>
+    <button class="btn-primary" id="btn-restart" style="margin-top:20px">Обработать другой файл</button>
+  </section>
+
+  <!-- Ошибка -->
+  <section id="error-section" class="hidden center-section">
+    <div class="done-icon-wrap">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="20" fill="#FF3B30" fill-opacity="0.12"/>
+        <circle cx="20" cy="20" r="14" fill="#FF3B30"/>
+        <path d="M20 13v8M20 25v2" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="done-title">Ошибка</div>
+    <div class="done-sub" id="error-message"></div>
+    <button class="btn-primary" id="btn-error-restart" style="margin-top:20px">Попробовать снова</button>
+  </section>
+
+</main>
+
+<script src="popup.js"></script>
+</body>
+</html>
