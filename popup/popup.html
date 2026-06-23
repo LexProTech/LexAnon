@@ -152,6 +152,40 @@
       </div>
     </details>
 
+    <!-- Дополнение через локальную LLM -->
+    <details id="llm-panel" class="settings-panel">
+      <summary class="settings-toggle">Локальная LLM (ИИ)</summary>
+      <div class="settings-body">
+        <div class="settings-section-label">Локальный LLM-сервер (Ollama)</div>
+        <p class="llm-desc">Подключите локальный LLM-сервер, чтобы находить сущности, которые пропускают regex-правила. Все данные остаются в вашей сети и не покидают её.</p>
+
+        <label class="checkbox-row llm-enable-row">
+          <input type="checkbox" id="llm-enabled">
+          <span>Включить поиск с помощью LLM</span>
+        </label>
+
+        <div id="llm-fields" class="llm-fields hidden">
+          <div class="llm-field-row">
+            <label class="llm-label" for="llm-url">URL сервера</label>
+            <input type="text" id="llm-url" class="dict-text-input" placeholder="http://localhost:11434" spellcheck="false">
+          </div>
+
+          <div class="llm-field-row">
+            <label class="llm-label" for="llm-model">Модель</label>
+            <div class="llm-model-row">
+              <input type="text" id="llm-model" class="dict-text-input" placeholder="llama3.1:8b" spellcheck="false">
+              <button class="btn-ghost btn-sm" id="llm-fetch-models" title="Получить список моделей с сервера">Получить</button>
+            </div>
+          </div>
+
+          <div class="llm-status-row">
+            <button class="btn-ghost btn-sm" id="llm-test">Проверить подключение</button>
+            <span class="llm-status" id="llm-status"></span>
+          </div>
+        </div>
+      </div>
+    </details>
+
     <!-- Тумблер авто-перехвата -->
     <div class="intercept-row">
       <div class="intercept-info">

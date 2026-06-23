@@ -18,7 +18,8 @@ importScripts(
   'lib/validators.js',
   'lib/entity-finder.js',
   'lib/replacer.js',
-  'lib/docx-parser.js'
+  'lib/docx-parser.js',
+  'lib/llm-enhancer.js'
 );
 
 // ─── Base64 ↔ Uint8Array ──────────────────────────────────────────────────────
@@ -68,6 +69,10 @@ async function handleParse({ data, filename, options }, port) {
   const enabledCategories = new Set(
     options.enabledCategories || Object.keys(CATEGORIES)
   );
+  const language     = options.language || 'ru';
+  const llmEnabled   = options.llmEnabled || false;
+  const llmServerUrl = options.llmServerUrl || '';
+  const llmModel     = options.llmModel || '';
 
   const allParas   = getAllParagraphs(parts);
   const fullText   = getFullDocumentText(parts);
@@ -81,6 +86,10 @@ async function handleParse({ data, filename, options }, port) {
   const entities = [];
   let entityId   = 0;
   const total    = allParas.length;
+
+  // Когда LLM включена — оставляем место под её фазу (regex до 60%), иначе regex до 90%
+  const llmActive = llmEnabled && llmServerUrl && llmModel;
+  const regexSpan = llmActive ? 5 : 35;
 
   for (let i = 0; i < total; i++) {
     const para = allParas[i];
@@ -101,8 +110,49 @@ async function handleParse({ data, filename, options }, port) {
     }
 
     if (i % 30 === 0) {
-      prog(port, 55 + Math.round((i / total) * 35), `Параграфов: ${i + 1} / ${total}`);
+      prog(port, 55 + Math.round((i / total) * regexSpan), `Параграфов: ${i + 1} / ${total}`);
     }
+  }
+
+  // ── Фаза 2: дополнение через LLM (опционально) ────────────────────────
+  if (llmActive) {
+    prog(port, 61, 'LLM: подключаемся…');
+
+    const health = await llmHealthCheck(llmServerUrl);
+    if (health.ok) {
+      prog(port, 63, 'LLM: анализируем документ…');
+
+      const llmResult = await llmEnhanceEntities(
+        llmServerUrl,
+        llmModel,
+        language,
+        allParas,
+        entities,
+        enabledCategories,
+        function (pct, msg) {
+          prog(port, 63 + Math.round(pct * 0.30), msg);
+        }
+      );
+
+      for (const llmEnt of llmResult.entities) {
+        llmEnt.id = String(++entityId);
+        entities.push(llmEnt);
+      }
+
+      let llmMsg = `LLM: найдено дополнительно ${llmResult.entities.length} сущностей`;
+      if (llmResult.errors > 0) llmMsg += ` (ошибок: ${llmResult.errors})`;
+      prog(port, 95, llmMsg);
+    } else {
+      prog(port, 95, 'LLM-сервер недоступен — используем только regex');
+    }
+
+    // После объединения переупорядочиваем по позиции в документе и пере-нумеруем
+    entities.sort(function (a, b) {
+      if (a.partName !== b.partName) return a.partName < b.partName ? -1 : 1;
+      if (a.paraIdx !== b.paraIdx) return a.paraIdx - b.paraIdx;
+      return a.start - b.start;
+    });
+    for (let i = 0; i < entities.length; i++) entities[i].id = String(i + 1);
   }
 
   const r = new Replacer('placeholder');

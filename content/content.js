@@ -18,10 +18,14 @@ const DOCX_MIME   = 'application/vnd.openxmlformats-officedocument.wordprocessin
 const DEFAULT_SETTINGS = {
   autoIntercept:     true,
   mode:              'placeholder',
+  language:          'ru',
   enabledCategories: [
     'PERSON','COMPANY','INN','KPP','OGRN','BIK',
     'ACCOUNT','SWIFT','IBAN','EMAIL','PHONE','URL','ADDRESS',
   ],
+  llmEnabled:   false,
+  llmServerUrl: '',
+  llmModel:     '',
 };
 
 // ─── Состояние ────────────────────────────────────────────────────────────────
@@ -148,7 +152,13 @@ async function onFileChange(e) {
     type:    'PARSE',
     data:     uint8ToBase64(new Uint8Array(buffer)),
     filename: file.name,
-    options:  { enabledCategories: settings.enabledCategories },
+    options:  {
+      enabledCategories: settings.enabledCategories,
+      language:          settings.language,
+      llmEnabled:        settings.llmEnabled,
+      llmServerUrl:      settings.llmServerUrl,
+      llmModel:          settings.llmModel,
+    },
   });
 }
 

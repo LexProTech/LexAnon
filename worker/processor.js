@@ -19,7 +19,8 @@ importScripts(
   '../lib/validators.js',
   '../lib/entity-finder.js',
   '../lib/replacer.js',
-  '../lib/docx-parser.js'
+  '../lib/docx-parser.js',
+  '../lib/llm-enhancer.js'
 );
 
 // ---------------------------------------------------------------------------
@@ -57,6 +58,9 @@ async function handleParse({ buffer, filename, options }) {
   const language = options.language || 'ru';
   const exclusionSet = new Set((options.exclusionWords || []).map(w => w.trim().toLowerCase()).filter(Boolean));
   const customCats = options.customCategories || [];
+  const llmEnabled   = options.llmEnabled || false;
+  const llmServerUrl = options.llmServerUrl || '';
+  const llmModel     = options.llmModel || '';
 
   // Регистрируем пользовательские категории в CATEGORIES (нужно для Replacer)
   for (const cat of customCats) {
@@ -85,6 +89,10 @@ async function handleParse({ buffer, filename, options }) {
   let entityId = 0;
 
   const total = allParas.length;
+
+  // Когда LLM включена — оставляем место под её фазу (regex до 60%), иначе regex до 90%
+  const llmActive = llmEnabled && llmServerUrl && llmModel;
+  const regexSpan = llmActive ? 5 : 35;
 
   progress(55, 'Ищем сущности…');
 
@@ -117,9 +125,52 @@ async function handleParse({ buffer, filename, options }) {
     }
 
     if (i % 20 === 0) {
-      const pct = 55 + Math.round((i / total) * 35);
+      const pct = 55 + Math.round((i / total) * regexSpan);
       progress(pct, `Обработано параграфов: ${i + 1} / ${total}`);
     }
+  }
+
+  // ── Фаза 2: дополнение через LLM (опционально) ────────────────────────
+  if (llmActive) {
+    progress(61, 'LLM: подключаемся к серверу…');
+
+    const health = await llmHealthCheck(llmServerUrl);
+    if (health.ok) {
+      progress(63, 'LLM: анализируем документ…');
+
+      const llmResult = await llmEnhanceEntities(
+        llmServerUrl,
+        llmModel,
+        language,
+        allParas,
+        entities,
+        enabledCategories,
+        function (pct, msg) {
+          progress(63 + Math.round(pct * 0.30), msg);
+        }
+      );
+
+      // Фильтруем исключения и добавляем к сущностям
+      for (const llmEnt of llmResult.entities) {
+        if (exclusionSet.has(llmEnt.value.trim().toLowerCase())) continue;
+        llmEnt.id = String(++entityId);
+        entities.push(llmEnt);
+      }
+
+      let llmMsg = `LLM: найдено дополнительно ${llmResult.entities.length} сущностей`;
+      if (llmResult.errors > 0) llmMsg += ` (ошибок: ${llmResult.errors})`;
+      progress(95, llmMsg);
+    } else {
+      progress(95, 'LLM-сервер недоступен — используем только regex');
+    }
+
+    // После объединения переупорядочиваем по позиции в документе и пере-нумеруем
+    entities.sort(function (a, b) {
+      if (a.partName !== b.partName) return a.partName < b.partName ? -1 : 1;
+      if (a.paraIdx !== b.paraIdx) return a.paraIdx - b.paraIdx;
+      return a.start - b.start;
+    });
+    for (let i = 0; i < entities.length; i++) entities[i].id = String(i + 1);
   }
 
   // Предвычисляем плейсхолдеры (placeholder всегда для превью; при APPLY используем режим пользователя)

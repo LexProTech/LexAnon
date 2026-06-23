@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initButtons();
   initDictionary();
   initCustomCategories();
+  initLlmSettings();
   loadSettings();
 });
 
@@ -114,6 +115,14 @@ function loadSettings() {
     if (s.autoIntercept !== undefined) {
       $('auto-intercept').checked = s.autoIntercept;
     }
+
+    // Восстанавливаем настройки LLM
+    if (s.llmEnabled !== undefined) {
+      $('llm-enabled').checked = s.llmEnabled;
+      $s('llm-fields', s.llmEnabled);
+    }
+    if (s.llmServerUrl) $('llm-url').value = s.llmServerUrl;
+    if (s.llmModel)     $('llm-model').value = s.llmModel;
   });
 }
 
@@ -123,6 +132,9 @@ function saveSettings() {
     mode:              getSelectedMode(),
     language:          getSelectedLanguage(),
     autoIntercept:     $('auto-intercept').checked,
+    llmEnabled:        $('llm-enabled').checked,
+    llmServerUrl:      $('llm-url').value.trim(),
+    llmModel:          $('llm-model').value.trim(),
   };
   chrome.storage.local.set({ [STORAGE_KEY]: s });
 }
@@ -231,6 +243,9 @@ async function handleFile(file) {
       language:          getSelectedLanguage(),
       exclusionWords:    dictWords,
       customCategories:  customCategories,
+      llmEnabled:        $('llm-enabled').checked,
+      llmServerUrl:      $('llm-url').value.trim(),
+      llmModel:          $('llm-model').value.trim(),
     },
   });
 }
@@ -841,6 +856,123 @@ function resetToIdle() {
   $('btn-download').disabled = false;
   setProgress(0, '');
   setState('idle');
+}
+
+// ---------------------------------------------------------------------------
+// Настройки LLM
+// ---------------------------------------------------------------------------
+function initLlmSettings() {
+  $('llm-enabled').addEventListener('change', (e) => {
+    $s('llm-fields', e.target.checked);
+    saveSettings();
+  });
+
+  $('llm-url').addEventListener('change', saveSettings);
+  $('llm-model').addEventListener('change', saveSettings);
+
+  $('llm-test').addEventListener('click', async () => {
+    const url = $('llm-url').value.trim();
+    if (!url) { setLlmStatus('error', 'Укажите URL сервера'); return; }
+
+    try { new URL(url); } catch {
+      setLlmStatus('error', 'Некорректный формат URL');
+      return;
+    }
+
+    setLlmStatus('testing', 'Подключаемся…');
+
+    try {
+      const resp = await fetch(url.replace(/\/+$/, '') + '/api/tags', {
+        method: 'GET',
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!resp.ok) {
+        setLlmStatus('error', 'Сервер вернул ' + resp.status);
+        return;
+      }
+      const data = await resp.json();
+      const models = (data.models || []).map(m => m.name || m.model).filter(Boolean);
+      if (models.length === 0) {
+        setLlmStatus('warn', 'Подключение есть, но моделей нет. Выполните: ollama pull <модель>');
+      } else {
+        setLlmStatus('ok', 'Подключено — доступно моделей: ' + models.length);
+      }
+    } catch (err) {
+      setLlmStatus('error', 'Сбой подключения: ' + (err.message || err));
+    }
+  });
+
+  $('llm-fetch-models').addEventListener('click', async () => {
+    const url = $('llm-url').value.trim();
+    if (!url) { setLlmStatus('error', 'Сначала укажите URL сервера'); return; }
+
+    try { new URL(url); } catch {
+      setLlmStatus('error', 'Некорректный формат URL');
+      return;
+    }
+
+    setLlmStatus('testing', 'Получаем модели…');
+
+    try {
+      const resp = await fetch(url.replace(/\/+$/, '') + '/api/tags', {
+        method: 'GET',
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!resp.ok) {
+        setLlmStatus('error', 'Сервер вернул ' + resp.status);
+        return;
+      }
+      const data = await resp.json();
+      const models = (data.models || []).map(m => m.name || m.model).filter(Boolean);
+
+      if (models.length === 0) {
+        setLlmStatus('warn', 'На сервере нет установленных моделей');
+        return;
+      }
+
+      // Обновляем поле модели — заменяем input на select либо обновляем существующий select
+      const modelEl = $('llm-model');
+      const currentVal = modelEl.value.trim();
+      let select;
+
+      if (modelEl.tagName === 'SELECT') {
+        // Уже select от предыдущего получения — очищаем и заполняем заново
+        select = modelEl;
+        select.innerHTML = '';
+      } else {
+        // Первое получение — заменяем input на select
+        select = document.createElement('select');
+        select.id = 'llm-model';
+        select.className = 'dict-text-input';
+        select.addEventListener('change', saveSettings);
+        modelEl.removeEventListener('change', saveSettings);
+        modelEl.parentNode.replaceChild(select, modelEl);
+      }
+
+      for (const m of models) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        if (m === currentVal) opt.selected = true;
+        select.appendChild(opt);
+      }
+
+      if (!currentVal || models.indexOf(currentVal) === -1) {
+        select.value = models[0];
+      }
+
+      saveSettings();
+      setLlmStatus('ok', 'Найдено моделей: ' + models.length);
+    } catch (err) {
+      setLlmStatus('error', 'Сбой: ' + (err.message || err));
+    }
+  });
+}
+
+function setLlmStatus(type, text) {
+  const el = $('llm-status');
+  el.textContent = text;
+  el.className = 'llm-status llm-status-' + type;
 }
 
 // ---------------------------------------------------------------------------
